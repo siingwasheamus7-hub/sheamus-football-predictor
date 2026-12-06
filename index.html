@@ -213,6 +213,8 @@ function predict(home, away, homeAttack=1.35, homeDefence=1.10, awayAttack=1.10,
  scores.sort((x,y)=>y.p-x.p);
 
  return {
+  homeGoals,
+  awayGoals,
   scores:scores.slice(0,3).map(s=>({...s,p:s.p/total})),
   homeWin:homeWin/total,
   draw:draw/total,
@@ -220,9 +222,8 @@ function predict(home, away, homeAttack=1.35, homeDefence=1.10, awayAttack=1.10,
   btts:btts/total,
   over:over/total,
   under:1-over/total
- };
+};
 }
-
 
 function pct(n){return Math.round(n*100)+'%'}
 
