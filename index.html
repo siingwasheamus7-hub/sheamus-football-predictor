@@ -74,10 +74,24 @@ function buildTeamStats(results) {
 
     if (!h || !a) continue;
 
-    const hg = Number(h.score);
-    const ag = Number(a.score);
+  const hg = Number(h.score);
+const ag = Number(a.score);
 
-    if (!Number.isFinite(hg) || !Number.isFinite(ag)) continue;
+if (
+  !Number.isInteger(hg) ||
+  !Number.isInteger(ag) ||
+  hg < 0 ||
+  ag < 0 ||
+  match.competitions?.[0]?.status?.type?.completed !== true
+) continue;
+
+const matchDate = new Date(match.date);
+
+if (
+  !match.date ||
+  !Number.isFinite(matchDate.getTime()) ||
+  matchDate > new Date()
+) continue;
 
     const ageDays = match.date
       ? Math.max(0, (Date.now() - new Date(match.date).getTime()) / 86400000)
