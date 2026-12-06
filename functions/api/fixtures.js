@@ -80,11 +80,11 @@ export async function onRequest(context) {
       ).values()
     ];
 
-    const recentResults = uniqueResults.filter(match =>
-      match.status?.type?.completed === true &&
-      new Date(match.date) >= cutoff &&
-      new Date(match.date) <= now
-    );
+  const recentResults = uniqueResults.filter(match =>
+  match.competitions?.[0]?.status?.type?.completed === true &&
+  new Date(match.date) >= cutoff &&
+  new Date(match.date) <= now
+);
 
     return new Response(
       JSON.stringify({
