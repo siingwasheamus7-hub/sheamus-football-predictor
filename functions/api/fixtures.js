@@ -87,12 +87,16 @@ export async function onRequest(context) {
 );
 
     return new Response(
-      JSON.stringify({
-        ...currentData,
-        recentResults
-      }),
-      { status: 200, headers }
-    );
+  JSON.stringify({
+    ...currentData,
+    recentResults,
+    debug: {
+      historicalMatchesFound: allResults.length,
+      completedMatchesFound: recentResults.length
+    }
+  }),
+  { status: 200, headers }
+);
 
   } catch (error) {
     return new Response(
