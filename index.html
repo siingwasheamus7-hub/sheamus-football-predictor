@@ -355,7 +355,7 @@ if (isCompleted) {
   const card=document.createElement('article');card.className='match';
   card.innerHTML=`<div class="matchtop"><span>${time}</span><span>${done?'FULL TIME':live?'LIVE':(comp.status?.type?.detail||'SCHEDULED')}</span></div>
   <div class="teams"><div class="team">${h.team?.displayName||'Home'}</div><div class="vs">${result}</div><div class="team away">${a.team?.displayName||'Away'}</div></div>
-  <div class="pred"><div><div class="small">Top correct-score estimate</div><div class="score">${best.h} – ${best.a}</div><div class="small">Model probability ${pct(best.p)}</div></div><div style="text-align:right"><div class="small">Other likely scores</div><strong>${second.h}–${second.a}</strong> · <strong>${third.h}–${third.a}</strong></div></div>
+  <div class="pred"><div><div class="small">Top correct-score estimate</div><div class="score">${best.h} – ${best.a}</div><div class="small">Model probability ${pct(best.p)}</div><div class="small">Expected goals: ${p.homeGoals.toFixed(2)} – ${p.awayGoals.toFixed(2)}</div></div><div style="text-align:right"><div class="small">Other likely scores</div><strong>${second.h}–${second.a}</strong> · <strong>${third.h}–${third.a}</strong></div></div>
   <div class="pills"><span class="pill">Home ${pct(p.homeWin)}</span><span class="pill">Draw ${pct(p.draw)}</span><span class="pill">Away ${pct(p.awayWin)}</span><span class="pill">BTTS ${pct(p.btts)}</span><span class="pill">Over 2.5 ${pct(p.over)}</span><span class="pill">Under 2.5 ${pct(p.under)}</span></div>`;
     root.appendChild(card);
  }
