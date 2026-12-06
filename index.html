@@ -93,9 +93,10 @@ if (
   matchDate > new Date()
 ) continue;
 
-    const ageDays = match.date
-      ? Math.max(0, (Date.now() - new Date(match.date).getTime()) / 86400000)
-      : 0;
+    const ageDays = Math.max(
+  0,
+  (Date.now() - matchDate.getTime()) / 86400000
+);
 
     const weight = Math.pow(0.5, ageDays / 21);
 
