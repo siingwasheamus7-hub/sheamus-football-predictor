@@ -86,9 +86,10 @@ export async function onRequest(context) {
   new Date(match.date) <= now
 );
 
-  return new Response(
+return new Response(
   JSON.stringify({
-    success: true,
+    ...currentData,
+    recentResults,
     debug: {
       historicalMatchesFound: allResults.length,
       uniqueMatchesFound: uniqueResults.length,
