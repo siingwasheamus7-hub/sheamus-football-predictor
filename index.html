@@ -58,6 +58,8 @@ const teamStats = {};
 
 
 function buildTeamStats(results) {
+  recentLeagueAverages = null;
+
   Object.keys(teamStats).forEach(id => delete teamStats[id]);
 
   const teams = {};
