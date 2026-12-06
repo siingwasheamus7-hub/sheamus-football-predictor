@@ -54,6 +54,7 @@ footer{color:var(--muted);font-size:11px;line-height:1.5;padding:18px 2px}
 <script>
 const $=id=>document.getElementById(id);
 const teamStats = {};
+  let recentLeagueAverages = null;
 
 
 function buildTeamStats(results) {
@@ -61,7 +62,7 @@ function buildTeamStats(results) {
 
   const teams = {};
   let leagueHomeGoals = 0;
-  let leagueAwayGoals = 0;
+  let leagueAwayGoals = 0; 
   let totalWeight = 0;
 
   for (const match of results || []) {
@@ -117,6 +118,12 @@ function buildTeamStats(results) {
 
   const avgHome = leagueHomeGoals / totalWeight;
   const avgAway = leagueAwayGoals / totalWeight;
+  if (avgHome <= 0 || avgAway <= 0) return;
+
+recentLeagueAverages = {
+  home: avgHome,
+  away: avgAway
+};
   const prior = 4;
 
   for (const [id, t] of Object.entries(teams)) {
@@ -325,8 +332,8 @@ const awayStats=teamStats[a.team?.id];
 
 
 const p=predict(
-  model.home,
-  model.away,
+  recentLeagueAverages?.home || model.home,
+  recentLeagueAverages?.away || model.away,
   homeStats ? homeStats.homeAttack : 1,
   homeStats ? homeStats.homeDefence : 1,
   awayStats ? awayStats.awayAttack : 1,
