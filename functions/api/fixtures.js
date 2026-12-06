@@ -47,7 +47,7 @@ export async function onRequest(context) {
     const cutoff = new Date(now);
     cutoff.setDate(cutoff.getDate() - 45);
 
-    const months = [0, 1].map(offset =>
+    const months = [0, 1, 2].map(offset =>
       new Date(Date.UTC(
         now.getUTCFullYear(),
         now.getUTCMonth() - offset,
