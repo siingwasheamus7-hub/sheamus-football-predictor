@@ -297,10 +297,22 @@ function settlePrediction(event, home, away) {
 
   if (!record || record.completed) return;
 
-  const actualHome = Number(home.score);
-  const actualAway = Number(away.score);
+if (
+  home.score == null ||
+  away.score == null ||
+  String(home.score).trim() === '' ||
+  String(away.score).trim() === ''
+) return;
 
-  if (!Number.isFinite(actualHome) || !Number.isFinite(actualAway)) return;
+const actualHome = Number(home.score);
+const actualAway = Number(away.score);
+
+if (
+  !Number.isInteger(actualHome) ||
+  !Number.isInteger(actualAway) ||
+  actualHome < 0 ||
+  actualAway < 0
+) return;
 
   record.actualHome = actualHome;
   record.actualAway = actualAway;
