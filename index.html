@@ -441,28 +441,29 @@ if(isAfrica){
     f.goals?.away!==undefined
    )
    .map(f=>({
-    date:f.fixture?.date,
+  date:f.fixture?.date,
   competitions:[{
-  competitors:[
-    {
-      homeAway:'home',
-      team:{id:String(f.teams.home.id)},
-      score:Number(f.goals.home)
-    },
-    {
-      homeAway:'away',
-      team:{id:String(f.teams.away.id)},
-      score:Number(f.goals.away)
+    competitors:[
+      {
+        homeAway:'home',
+        team:{id:String(f.teams.home.id)},
+        score:Number(f.goals.home)
+      },
+      {
+        homeAway:'away',
+        team:{id:String(f.teams.away.id)},
+        score:Number(f.goals.away)
+      }
+    ],
+    status:{
+      type:{
+        completed:true
+      }
     }
-  ],
-  status:{
-    type:{
-      completed:true
-    }
-  }
-}]
+  }]
+}));
 
-  buildTeamStats(recentResults);
+buildTeamStats(recentResults);
 
   events=(data.fixtures||[])
    .filter(f=>
