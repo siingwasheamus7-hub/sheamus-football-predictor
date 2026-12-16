@@ -35,13 +35,66 @@ export async function onRequest(context) {
 
     const base = `https://site.api.espn.com/apis/site/v2/sports/soccer/${league}/scoreboard`;
 
-    const currentResponse = await fetch(`${base}?limit=500`);
+    const start = url.searchParams.get("start");
+    const end = url.searchParams.get("end");
 
-    if (!currentResponse.ok) {
-      throw new Error("Could not load current fixtures");
+    if (!/^\d{8}$/.test(start || "") || !/^\d{8}$/.test(end || "")) {
+      throw new Error("Invalid fixture date range");
     }
 
-    const currentData = await currentResponse.json();
+    const startDate = new Date(
+      Date.UTC(
+        Number(start.slice(0, 4)),
+        Number(start.slice(4, 6)) - 1,
+        Number(start.slice(6, 8))
+      )
+    );
+
+    const endDate = new Date(
+      Date.UTC(
+        Number(end.slice(0, 4)),
+        Number(end.slice(4, 6)) - 1,
+        Number(end.slice(6, 8))
+      )
+    );
+    if (endDate < startDate) {
+  throw new Error("End date cannot be before start date");
+    }
+
+    const days = [];
+
+    for (
+      const day = new Date(startDate);
+      day <= endDate;
+      day.setUTCDate(day.getUTCDate() + 1)
+    ) {
+      days.push(day.toISOString().slice(0, 10).replace(/-/g, ""));
+    }
+
+    if (days.length > 14) {
+      throw new Error("Fixture date range is too large");
+    }
+
+    const currentResponses = await Promise.all(
+      days.map(day => fetch(`${base}?dates=${day}&limit=500`))
+    );
+
+    if (currentResponses.some(response => !response.ok)) {
+      throw new Error("Could not load all fixtures in the requested date range");
+    }
+
+    const dailyData = await Promise.all(
+      currentResponses.map(response => response.json())
+    );
+
+    const currentData = dailyData[0] || {};
+
+    currentData.events = [
+      ...new Map(
+        dailyData.flatMap(data => data.events || [])
+          .map(match => [match.id, match])
+      ).values()
+    ];
 
     const now = new Date();
     const cutoff = new Date(now);
