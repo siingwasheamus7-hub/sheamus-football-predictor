@@ -471,11 +471,18 @@ if(isAfrica){
 buildTeamStats(recentResults);
 
   events=(data.fixtures||[])
-   .filter(f=>
-    Number(f.league?.id)===africaLeagueIds[league] &&
-    new Date(f.fixture?.date).getTime()>=Date.now() &&
-    !['FT','AET','PEN'].includes(String(f.fixture?.status?.short||'').toUpperCase())
-   )
+      .filter(f=>{
+    const status=String(f.fixture?.status?.short||'NS').toUpperCase();
+    const live=['1H','HT','2H','ET','BT','P','LIVE'].includes(status);
+    const kickoff=new Date(f.fixture?.date).getTime();
+
+    return Number(f.league?.id)===africaLeagueIds[league] &&
+     !['FT','AET','PEN'].includes(status) &&
+     (
+      live ||
+      (kickoff>=start.getTime() && kickoff<=end.getTime())
+     );
+   })
    .map(f=>{
     const status=String(f.fixture?.status?.short||'NS').toUpperCase();
     const completed=['FT','AET','PEN'].includes(status);
