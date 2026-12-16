@@ -399,6 +399,11 @@ start.setHours(0,0,0,0);
 const end=new Date(start);
 end.setDate(end.getDate()+(7-end.getDay())%7);
 end.setHours(23,59,59,999);
+$('fixture-period').textContent =
+ 'Fixtures: ' +
+ start.toLocaleDateString() +
+ ' – ' +
+ end.toLocaleDateString();
  $('status').textContent='Loading fixtures…';
  $('refresh').disabled=true;
 
