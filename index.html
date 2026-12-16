@@ -392,10 +392,14 @@ if (isCompleted) {
  if(!root.children.length)root.innerHTML='<div class="empty">No usable fixtures returned.</div>'
 }
   
-async function load(){
- updateTrackerStats();
- const league=$('league').value,days=Number($('range').value);
- const start=new Date();const end=new Date();end.setDate(end.getDate()+days);
+const league=$('league').value;
+
+const start=new Date();
+start.setHours(0,0,0,0);
+
+const end=new Date(start);
+end.setDate(end.getDate()+(7-end.getDay())%7);
+end.setHours(23,59,59,999);
  $('status').textContent='Loading fixtures…';
  $('refresh').disabled=true;
 
