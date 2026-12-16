@@ -50,59 +50,77 @@ export async function onRequest(context) {
     return Number.isFinite(number) ? number : null;
   }
 
-  function convertEvent(event) {
-    const finished = /finished|full time|ft/i.test(
-      event.strStatus || ""
-    );
 
-    const date = event.strTimestamp || event.dateEvent || null;
+function convertEvent(event) {
+  const sourceStatus = String(event.strStatus || "").trim();
+  const normalizedStatus = sourceStatus.toLowerCase();
 
-    return {
-      fixture: {
-        id: event.idEvent,
-        date,
-        status: {
-          short: finished ? "FT" : "NS",
-          long: event.strStatus || (finished ? "Match Finished" : "Not Started")
-        },
-        venue: {
-          name: event.strVenue || "Venue not available"
-        },
-        timezone: "Africa/Lusaka"
+  let shortStatus = "NS";
+
+  if (/finished|full time|^ft$|after extra time|after penalties/.test(normalizedStatus)) {
+    shortStatus = "FT";
+  } else if (/first half|1st half/.test(normalizedStatus)) {
+    shortStatus = "1H";
+  } else if (/half time|halftime/.test(normalizedStatus)) {
+    shortStatus = "HT";
+  } else if (/second half|2nd half/.test(normalizedStatus)) {
+    shortStatus = "2H";
+  } else if (/extra time/.test(normalizedStatus)) {
+    shortStatus = "ET";
+  } else if (/in progress|live/.test(normalizedStatus)) {
+    shortStatus = "LIVE";
+  }
+
+  const finished = shortStatus === "FT";
+  const date = event.strTimestamp || event.dateEvent || null;
+
+  return {
+    fixture: {
+      id: event.idEvent,
+      date,
+      status: {
+        short: shortStatus,
+        long: sourceStatus || (finished ? "Match Finished" : "Not Started")
       },
-      league: {
-        id: Number(event.idLeague),
-        name: event.strLeague,
-        country: "Africa",
-        season: event.strSeason,
-        logo: event.strLeagueBadge || null
+      venue: {
+        name: event.strVenue || "Venue not available"
       },
-      teams: {
-        home: {
-          id: event.idHomeTeam || null,
-          name: event.strHomeTeam,
-          logo: event.strHomeTeamBadge || null
-        },
-        away: {
-          id: event.idAwayTeam || null,
-          name: event.strAwayTeam,
-          logo: event.strAwayTeamBadge || null
-        }
+      timezone: "Africa/Lusaka"
+    },
+    league: {
+      id: Number(event.idLeague),
+      name: event.strLeague,
+      country: "Africa",
+      season: event.strSeason,
+      logo: event.strLeagueBadge || null
+    },
+    teams: {
+      home: {
+        id: event.idHomeTeam || null,
+        name: event.strHomeTeam,
+        logo: event.strHomeTeamBadge || null
       },
-      goals: {
+      away: {
+        id: event.idAwayTeam || null,
+        name: event.strAwayTeam,
+        logo: event.strAwayTeamBadge || null
+      }
+    },
+    goals: {
+      home: score(event.intHomeScore),
+      away: score(event.intAwayScore)
+    },
+    score: {
+      fulltime: {
         home: score(event.intHomeScore),
         away: score(event.intAwayScore)
-      },
-      score: {
-        fulltime: {
-          home: score(event.intHomeScore),
-          away: score(event.intAwayScore)
-        }
-      },
-      competitionCategory:
-        competitions.find(c => c.id === Number(event.idLeague))?.category
-    };
-  }
+      }
+    },
+    competitionCategory:
+      competitions.find(c => c.id === Number(event.idLeague))?.category
+  };
+}
+
 
   try {
     const cache = caches.default;
