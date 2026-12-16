@@ -111,15 +111,16 @@ export async function onRequest(context) {
     const historyResponses = await Promise.all(
       months.map(month =>
         fetch(`${base}?dates=${month}&limit=500`)
+          .catch(() => null)
       )
     );
 
     const historyData = await Promise.all(
       historyResponses.map(async response => {
-        if (!response.ok) {
-          throw new Error("Could not load recent results");
+        if (!response || !response.ok) {
+          return { events: [] };
         }
-        return response.json();
+        return response.json().catch(() => ({ events: [] }));
       })
     );
 
