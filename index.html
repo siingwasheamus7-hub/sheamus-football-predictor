@@ -415,9 +415,18 @@ $('fixture-period').textContent =
   };
 
   const isAfrica=Object.prototype.hasOwnProperty.call(africaLeagueIds,league);
+
+  const dateKey = date =>
+   [
+    date.getFullYear(),
+    String(date.getMonth()+1).padStart(2,'0'),
+    String(date.getDate()).padStart(2,'0')
+   ].join('');
+
   const url=isAfrica
    ? '/api/africa'
-   : `/api/fixtures?league=${encodeURIComponent(league)}`;
+   : `/api/fixtures?league=${encodeURIComponent(league)}&start=${dateKey(start)}&end=${dateKey(end)}`;
+
 
   const res=await fetch(url,{cache:'no-store'});
   if(!res.ok){
