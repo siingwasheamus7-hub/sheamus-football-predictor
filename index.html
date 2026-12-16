@@ -523,7 +523,20 @@ buildTeamStats(recentResults);
   }else{
    recentResults=data.recentResults||[];
    buildTeamStats(recentResults);
-   events=data.events||[];
+
+   events=(data.events||[]).filter(e=>{
+    const status=String(
+     e.competitions?.[0]?.status?.type?.name||
+     e.competitions?.[0]?.status?.type?.state||
+     ''
+    ).toUpperCase();
+
+    const live=['IN','LIVE','1H','HT','2H','ET','BT'].includes(status);
+    const kickoff=new Date(e.date).getTime();
+
+    return live ||
+     (kickoff>=start.getTime() && kickoff<=end.getTime());
+   });
   }
 
   render(events);
