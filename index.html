@@ -53,6 +53,18 @@ footer{color:var(--muted);font-size:11px;line-height:1.5;padding:18px 2px}
 <div class="sectiontitle">Upcoming and live matches</div>
 <div id="matches"><div class="empty">Your fixtures will appear here.</div></div>
   <button id="refresh">Refresh matches</button>
+<div class="sectiontitle">🕘 Recent Results</div>
+<div class="controls">
+  <select id="results-range" aria-label="Recent results date range">
+    <option value="7">Last 7 Days</option>
+    <option value="14" selected>Last 14 Days</option>
+    <option value="30">Last 30 Days</option>
+  </select>
+  <button id="refresh-results">Find Recent Results</button>
+</div>
+<div id="recent-results">
+  <div class="empty">Choose a date range and find completed matches.</div>
+</div>
 <footer>
 <strong>Important:</strong> Correct scores are inherently difficult to predict. This prototype uses a simple league-baseline Poisson model, not verified team-specific form, injuries, line-ups or bookmaker odds. Percentages are model estimates, not guarantees or betting advice. Fixtures are retrieved through a Netlify server-side function from ESPN's public scoreboard feed, which may change or become unavailable.
 </footer>
@@ -577,9 +589,109 @@ buildTeamStats(recentResults);
   $('refresh').disabled=false;
  }
 }
+
+async function loadRecentResults(){
+ const box=$('recent-results');
+ const league=$('league').value;
+ const days=Number($('results-range').value)||14;
+
+ box.innerHTML='<div class="empty">Loading completed matches...</div>';
+
+ try{
+  const end=new Date();
+  const start=new Date();
+  start.setDate(start.getDate()-(days-1));
+
+  const key=d=>[
+   d.getFullYear(),
+   String(d.getMonth()+1).padStart(2,'0'),
+   String(d.getDate()).padStart(2,'0')
+  ].join('');
+
+  const isAfrica=league.startsWith('africa.');
+  const url=isAfrica
+   ? '/api/africa'
+   : `/api/fixtures?league=${encodeURIComponent(league)}&start=${key(start)}&end=${key(end)}`;
+
+  const res=await fetch(url,{cache:'no-store'});
+  if(!res.ok)throw new Error('Results service returned HTTP '+res.status);
+
+  const data=await res.json();
+  let rows=[];
+
+  if(isAfrica){
+   const ids={
+    'africa.cl':4720,
+    'africa.confed':5057,
+    'africa.afcon':4496
+   };
+
+   rows=(data.recentResults||[])
+    .filter(f=>{
+     const date=new Date(f.fixture?.date);
+     const status=String(f.fixture?.status?.short||'').toUpperCase();
+     return Number(f.league?.id)===ids[league] &&
+      ['FT','AET','PEN'].includes(status) &&
+      date>=start && date<=end &&
+      f.goals?.home!=null && f.goals?.away!=null;
+    })
+    .map(f=>({
+     date:f.fixture.date,
+     home:f.teams?.home?.name||'Home',
+     away:f.teams?.away?.name||'Away',
+     hs:f.goals.home,
+     as:f.goals.away
+    }));
+  }else{
+   rows=(data.recentResults||[])
+    .filter(e=>{
+     const date=new Date(e.date);
+     const c=e.competitions?.[0]?.competitors||[];
+     const h=c.find(t=>t.homeAway==='home');
+     const a=c.find(t=>t.homeAway==='away');
+     return date>=start && date<=end &&
+      h?.score!=null && a?.score!=null;
+    })
+    .map(e=>{
+     const c=e.competitions[0].competitors;
+     const h=c.find(t=>t.homeAway==='home');
+     const a=c.find(t=>t.homeAway==='away');
+     return {
+      date:e.date,
+      home:h.team?.displayName||'Home',
+      away:a.team?.displayName||'Away',
+      hs:h.score,
+      as:a.score
+     };
+    });
+  }
+
+  rows.sort((a,b)=>new Date(b.date)-new Date(a.date));
+
+  const safe=s=>String(s).replace(/[&<>"']/g,c=>({
+   '&':'&amp;','<':'&lt;','>':'&gt;',
+   '"':'&quot;',"'":'&#39;'
+  })[c]);
+
+  box.innerHTML=rows.length
+   ? rows.map(m=>`
+    <div class="result-item">
+     <div>${safe(new Date(m.date).toLocaleDateString())}</div>
+     <strong>${safe(m.home)} ${safe(m.hs)} - ${safe(m.as)} ${safe(m.away)}</strong>
+    </div>
+   `).join('')
+   : '<div class="empty">No completed matches found for this period.</div>';
+
+ }catch(err){
+  box.innerHTML='<div class="empty">Could not load recent results: '+String(err.message)+'</div>';
+ }
+}
 setInterval(()=>{if(document.visibilityState==='visible')load()},60000);
+$('refresh-results').addEventListener('click',loadRecentResults);
+$('league').addEventListener('change',loadRecentResults);
 $('league').addEventListener('change',load);
   $('refresh').addEventListener('click',load);
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 load();
+loadRecentResults();
 </script></body></html>
