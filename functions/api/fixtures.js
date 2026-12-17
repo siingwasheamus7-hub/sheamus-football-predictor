@@ -1,14 +1,21 @@
 
 export async function onRequest(context) {
-  const allowedLeagues = [
-    "eng.1",
-    "esp.1",
-    "ita.1",
-    "ger.1",
-    "fra.1",
-    "uefa.champions",
-    "usa.1"
-  ];
+const allowedLeagues = [
+  "eng.1",
+  "eng.2",
+  "eng.3",
+  "eng.4",
+  "eng.5",
+  "eng.fa",
+  "eng.league_cup",
+  "eng.trophy",
+  "esp.1",
+  "ita.1",
+  "ger.1",
+  "fra.1",
+  "uefa.champions",
+  "usa.1"
+];
 
   const headers = {
     "Content-Type": "application/json",
