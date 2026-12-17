@@ -80,7 +80,12 @@ function buildTeamStats(results) {
 
     if (!h || !a) continue;
 
-  const hg = Number(h.score);
+  if (
+  h.score === null || h.score === undefined || h.score === "" ||
+  a.score === null || a.score === undefined || a.score === ""
+) continue;
+
+const hg = Number(h.score);
 const ag = Number(a.score);
 
 if (
