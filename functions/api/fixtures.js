@@ -10,6 +10,7 @@ const allowedLeagues = [
   "eng.league_cup",
   "eng.trophy",
   "esp.1",
+  "esp.2",
   "ita.1",
   "ger.1",
   "fra.1",
