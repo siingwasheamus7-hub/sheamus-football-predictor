@@ -569,6 +569,7 @@ buildTeamStats(recentResults);
 }
 setInterval(()=>{if(document.visibilityState==='visible')load()},60000);
 $('league').addEventListener('change',load);
+  $('refresh').addEventListener('click',load);
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 load();
 </script></body></html>
